@@ -12,7 +12,7 @@ project(Clam)
 # should start by bumping this one line.
 # Not derived from it (bump by hand, they live outside CMake's reach):
 # README.md, docker/clam.Dockerfile and .github/workflows/.
-set (CLAM_LLVM_VERSION 18 CACHE STRING "Major version of LLVM to build against")
+set (CLAM_LLVM_VERSION 23 CACHE STRING "Major version of LLVM to build against")
 
 # Minor of the release series, needed only by find_package(LLVM). LLVMConfig's
 # version file declares itself compatible only with a request whose major AND
@@ -299,7 +299,8 @@ if (TopLevel)
     # libunwind that libc++abi re-exports to Homebrew's libunwind.1.dylib
     # instead of the system one, which warns at link time and leaves the
     # binaries depending on a keg-only dylib.
-    add_definitions(${LLVM_DEFINITIONS})
+    separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})
+    add_definitions(${LLVM_DEFINITIONS_LIST})
     
     if (NOT LLVM_BUILD_TYPE STREQUAL CMAKE_BUILD_TYPE)
       message(WARNING
@@ -361,19 +362,23 @@ if (TopLevel)
 endif()
 
 ## ------ llvm-seahorn ------- ##
-if (IS_DIRECTORY ${SEAHORN_LLVM_SOURCE_DIR} AND
-    EXISTS ${SEAHORN_LLVM_SOURCE_DIR}/lib/CMakeLists.txt)
+if (NOT DEFINED SEAHORN_LLVM_SOURCE_DIR)
+  set(SEAHORN_LLVM_SOURCE_DIR "${CMAKE_SOURCE_DIR}/llvm-seahorn"
+    CACHE STRING "seahorn-llvm source directory")
+endif()
+if (IS_DIRECTORY "${SEAHORN_LLVM_SOURCE_DIR}" AND
+    EXISTS "${SEAHORN_LLVM_SOURCE_DIR}/lib/CMakeLists.txt")
   set (HAVE_LLVM_SEAHORN TRUE)
 endif()
 
 if (TopLevel)
   if (HAVE_LLVM_SEAHORN)
-    include_directories(BEFORE llvm-seahorn/include)
-    add_subdirectory(llvm-seahorn/lib)
-    add_subdirectory(llvm-seahorn/tools)
+    include_directories(BEFORE ${SEAHORN_LLVM_SOURCE_DIR}/include)
+    add_subdirectory(${SEAHORN_LLVM_SOURCE_DIR}/lib llvm-seahorn/lib)
+    add_subdirectory(${SEAHORN_LLVM_SOURCE_DIR}/tools llvm-seahorn/tools)
     set (LLVM_SEAHORN_LIBS SeaInstCombine SeaLoops)
   else()  
-    message(WARNING "Clam: no llvm-seahorn found in ${CMAKE_SOURCE_DIR}/llvm-seahorn\n"
+    message(WARNING "Clam: no llvm-seahorn found in ${SEAHORN_LLVM_SOURCE_DIR}\n"
       "The lack of this package might affect both performance and precision of Clam.")
   endif()
 endif()  
