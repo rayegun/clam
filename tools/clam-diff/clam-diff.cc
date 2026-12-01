@@ -3,6 +3,7 @@
  **/
 
 #include <llvm/Support/CommandLine.h>
+#include <llvm/Support/ManagedStatic.h>
 
 #include <clam/CrabDomain.hh>
 #include <clam/CrabDomainParser.hh>

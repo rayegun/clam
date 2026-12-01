@@ -39,7 +39,7 @@
 #include "llvm/Transforms/Utils/LowerInvoke.h"
 #include "llvm/Transforms/Utils/LowerSwitch.h"
 #include "llvm/Transforms/Utils/Mem2Reg.h"
-#include "llvm/Transforms/Utils/UnifyFunctionExitNodes.h"
+#include "clam/Support/UnifyFunctionExitNodes.hh"
 
 #include "clam/NewPmPasses.hh"
 #include "clam/config.h"
@@ -419,14 +419,16 @@ int main(int argc, char **argv) {
   }
 
   // -- ensure one single exit point per function
-  addFunctionPass(pass_manager, llvm::UnifyFunctionExitNodesPass());
+  addFunctionPass(pass_manager, clam::UnifyFunctionExitNodesPass());
   pass_manager.addPass(llvm::GlobalDCEPass());
   addFunctionPass(pass_manager, llvm::DCEPass());
   // -- remove unreachable blocks also dead cycles
   addFunctionPass(pass_manager, clam::RemoveUnreachableBlocksPass());
 
   if (Scalarize) {
-    addFunctionPass(pass_manager, llvm::ScalarizerPass());
+    llvm::ScalarizerPassOptions Opts;
+    Opts.ScalarizeLoadStore = true;
+    addFunctionPass(pass_manager, llvm::ScalarizerPass(Opts));
     addFunctionPass(pass_manager, llvm::DCEPass());
   }
 

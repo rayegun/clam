@@ -3379,7 +3379,7 @@ void CrabIntraBlockBuilder::visitCallInst(CallInst &I) {
   }
 
   if (callee->getName().starts_with("shadow.mem") ||
-      callee->getName().equals("seahorn.fn.enter") ||
+      callee->getName() == "seahorn.fn.enter" ||
       callee->getName().starts_with("sea_dsa_")) {
     return;
   }
@@ -3877,7 +3877,7 @@ static bool isCString(const GlobalVariable &gv) {
 }
 
 void CfgBuilderImpl::initializeGlobalsAtMain(void) {
-  if (!m_func.getName().equals("main")) {
+  if (m_func.getName() != "main") {
     return;
   }
 
@@ -4699,7 +4699,7 @@ void CfgBuilderImpl::addFunctionDeclaration() {
     translateInputValueAsScalar(arg, *tmp_bb2);
   }
 
-  if (!m_func.getName().equals("main")) {
+  if (m_func.getName() != "main") {
     //// -- Purify the function
 
     if (m_params.trackMemory()) {

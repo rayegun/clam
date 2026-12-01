@@ -188,7 +188,7 @@ void CallSiteResolverByTypes::populateTypeAliasSets() {
     if (F.getName().starts_with("verifier."))
       continue;
     // -- assume entry point is never called indirectly
-    if (F.getName().equals("main"))
+    if ((F.getName() == "main"))
       continue;
 
     // -- add F to its corresponding alias set (keep sorted the Targets)

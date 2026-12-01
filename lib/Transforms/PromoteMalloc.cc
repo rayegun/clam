@@ -16,7 +16,7 @@ bool promoteMalloc(Function &F) {
     return false;
 
   // -- only promote mallocs in top level functions
-  if (!F.getName().equals("main"))
+  if (F.getName() != "main")
     return false;
 
   bool changed = false;
@@ -32,7 +32,7 @@ bool promoteMalloc(Function &F) {
         fn = dyn_cast<const Function>(
             CB.getCalledOperand()->stripPointerCasts());
 
-      if (fn && fn->getName().equals("malloc")) {
+      if (fn && fn->getName() == "malloc") {
         if (I.getType()->isPointerTy()) {
           unsigned addrSpace = 0;
           // malloc's return type is always i8* (an opaque `ptr` under LLVM 15),
@@ -43,7 +43,7 @@ bool promoteMalloc(Function &F) {
           I.replaceAllUsesWith(nv);
           changed = true;
         }
-      } else if (fn && fn->getName().equals("free"))
+      } else if (fn && fn->getName() == "free")
         kill.push_back(&I);
     }
   }

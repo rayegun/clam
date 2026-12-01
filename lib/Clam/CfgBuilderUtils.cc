@@ -184,35 +184,35 @@ bool isIntArray(const Type &T) {
 // }
 
 bool isAssertFn(const Function &F) {
-  return (F.getName().equals("verifier.assert") ||
-          F.getName().equals("crab.assert") ||
-	  F.getName().equals("__VERIFIER_assert") || 
-          F.getName().equals("__CRAB_assert"));
+  return ((F.getName() == "verifier.assert") ||
+          (F.getName() == "crab.assert") ||
+	  (F.getName() == "__VERIFIER_assert") || 
+          (F.getName() == "__CRAB_assert"));
 }
 
 bool isSeaHornFail(const Function &F) {
-  return (F.getName().equals("seahorn.fail"));
+  return ((F.getName() == "seahorn.fail"));
 }
 
 bool isErrorFn(const Function &F) {
-  return (F.getName().equals("seahorn.error") ||
-          F.getName().equals("verifier.error") ||
-          F.getName().equals("__VERIFIER_error") ||
-          F.getName().equals("__SEAHORN_error"));
+  return ((F.getName() == "seahorn.error") ||
+          (F.getName() == "verifier.error") ||
+          (F.getName() == "__VERIFIER_error") ||
+          (F.getName() == "__SEAHORN_error"));
 }
 
 bool isAssumeFn(const Function &F) {
-  return (F.getName().equals("verifier.assume") ||
-          F.getName().equals("__VERIFIER_assume") ||
-	  F.getName().equals("__SEA_assume") ||
-          F.getName().equals("__CRAB_assume") ||
-	  F.getName().equals("llvm.assume"));
+  return ((F.getName() == "verifier.assume") ||
+          (F.getName() == "__VERIFIER_assume") ||
+	  (F.getName() == "__SEA_assume") ||
+          (F.getName() == "__CRAB_assume") ||
+	  (F.getName() == "llvm.assume"));
 }
 
 bool isNotAssumeFn(const Function &F) {
-  return (F.getName().equals("verifier.assume.not") ||
-          F.getName().equals("__VERIFIER_assume_not") ||
-          F.getName().equals("__CRAB_assume_not"));
+  return ((F.getName() == "verifier.assume.not") ||
+          (F.getName() == "__VERIFIER_assume_not") ||
+          (F.getName() == "__CRAB_assume_not"));
 }
 
 bool isVerifierCall(const Function &F) {
@@ -517,30 +517,10 @@ bool AllUsesAreIgnoredInst(llvm::Value &V) {
   return true;
 }
 
-} // namespace clam
-
-namespace {
-using BasicBlockPtrSet = llvm::SmallPtrSet<const llvm::BasicBlock *, 32>;
-} // namespace 
-
-namespace llvm {
-template <> class po_iterator_storage<BasicBlockPtrSet, true> {
-  BasicBlockPtrSet &Visited;
-public:
-  po_iterator_storage(BasicBlockPtrSet &VSet) : Visited(VSet) {}
-  po_iterator_storage(const po_iterator_storage &S) : Visited(S.Visited) {}
-  bool insertEdge(std::optional<const BasicBlock *> src, const BasicBlock *dst)
-  { return Visited.insert(dst).second; }
-  void finishPostorder(const BasicBlock *bb) {}
-};
-} // namespace llvm
-
-namespace clam {
 void revTopoSort(const llvm::Function &F, std::vector<const BasicBlock *> &out) {
   if (F.isDeclaration() || F.empty()) return;
-  auto *f = &F;
-  BasicBlockPtrSet Visited;
-  std::copy(po_ext_begin(f, Visited), po_ext_end(f, Visited), std::back_inserter(out));
+  for (const BasicBlock *BB : llvm::post_order(&F))
+    out.push_back(BB);
 }
 
 void topoSort(const llvm::Function &F, std::vector<const BasicBlock*> &out) {

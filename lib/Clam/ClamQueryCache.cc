@@ -1,4 +1,6 @@
 #include <optional>
+#include "llvm/IR/DataLayout.h"
+#include "llvm/IR/Module.h"
 #include "ClamQueryCache.hh"
 #include "clam/CfgBuilder.hh"
 #include "clam/Support/Debug.hh"

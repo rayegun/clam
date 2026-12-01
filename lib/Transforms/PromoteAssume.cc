@@ -48,8 +48,8 @@ public:
 	  fn = dyn_cast<const Function>(CB.getCalledOperand()->stripPointerCasts());
 	}
 	
-	if (fn && (fn->getName().equals("verifier.assume") ||
-		   fn->getName().equals("verifier.assume.not"))) {
+	if (fn && (fn->getName() == "verifier.assume" ||
+		   fn->getName() == "verifier.assume.not")) {
 	  
 	  Changed = true;
 	  Value *arg = CB.getArgOperand(0);
@@ -63,7 +63,7 @@ public:
 	  /* insert after verifier.assume, otherwise, verifier assume
            might get simplified away */
 	  Builder.SetInsertPoint(I.getParent(), ++BasicBlock::iterator(I));
-	  if (fn->getName().equals("verifier.assume.not")) {
+	  if (fn->getName() == "verifier.assume.not") {
 	    arg = Builder.CreateNot(arg);
 	  }
 	  
@@ -73,7 +73,7 @@ public:
 	    use c->getMetadata(crallvm) to test.
 	  */
 	  c->setMetadata(F.getParent()->getMDKindID("clam"),
-			 MDNode::get(ctx, std::nullopt));
+			 MDNode::get(ctx, {}));
 	  
 	  /*
 	    enqueue verifier.assume to be removed

@@ -32,7 +32,7 @@
 #include "llvm/Transforms/Utils/LowerInvoke.h"
 #include "llvm/Transforms/Utils/LowerSwitch.h"
 #include "llvm/Transforms/Utils/Mem2Reg.h"
-#include "llvm/Transforms/Utils/UnifyFunctionExitNodes.h"
+#include "clam/Support/UnifyFunctionExitNodes.hh"
 
 #include "clam/Clam.hh"
 #include "clam/NewPmPasses.hh"
@@ -299,7 +299,7 @@ int main(int argc, char **argv) {
     addFunctionPass(preprocess, llvm::SimplifyCFGPass());
   }
   // -- ensure one single exit point per function
-  addFunctionPass(preprocess, llvm::UnifyFunctionExitNodesPass());
+  addFunctionPass(preprocess, clam::UnifyFunctionExitNodesPass());
   // -- remove unreachable blocks
   addFunctionPass(preprocess, clam::RemoveUnreachableBlocksPass());
   if (LowerSwitch) {
@@ -337,7 +337,7 @@ int main(int argc, char **argv) {
   // -- ensure one single exit point per function
   //    LowerUnsignedICmpPass and LowerSelect can add multiple
   //    returns.
-  addFunctionPass(preprocess, llvm::UnifyFunctionExitNodesPass());
+  addFunctionPass(preprocess, clam::UnifyFunctionExitNodesPass());
 
   preprocess.run(*module.get(), MAM);
 

@@ -815,9 +815,6 @@ def crabpp(in_name, out_name, args, extra_args=[], cpu = -1, mem = -1):
 
     if args.disable_scalarize:
         crabpp_args.append('--clam-scalarize=false')
-    else:
-        # Force to scalarize everthing
-        crabpp_args.append('--scalarize-load-store=true')
     if args.disable_lower_cst_expr:
         crabpp_args.append('--clam-lower-constant-expr=false')
     if args.disable_lower_switch:

@@ -49,7 +49,9 @@ static bool peelLoopBy(Loop *L, unsigned Num, LoopInfo &LI,
   // LLVM 16 requires the value map out-parameter (original instructions to the
   // last peeled-off iteration). We have no use for it.
   ValueToValueMapTy VMap;
-  return peelLoop(L, Num, &LI, &SE, DT, &AC, true /* PreserveLCSSA */, VMap);
+  peelLoop(L, Num, /*PeelLast=*/false, &LI, &SE, DT, &AC,
+           true /* PreserveLCSSA */, VMap);
+  return true;
 }
 
 /**

@@ -155,7 +155,7 @@ struct DOTGraphTraits<const clam::ClamFunction *>
 
     // Label source of switch edges with the associated value.
     if (const SwitchInst *SI = dyn_cast<SwitchInst>(Node->getTerminator())) {
-      unsigned SuccNo = I.getSuccessorIndex();
+      unsigned SuccNo = static_cast<unsigned>(std::distance(succ_begin(Node), I));
 
       if (SuccNo == 0)
         return "def";
