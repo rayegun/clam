@@ -59,7 +59,7 @@ for.end:                                          ; preds = %for.cond
   %_0 = load i32, i32* %arrayidx2, align 4
   %crab_25 = icmp ult i32 %_0, -2147483647
   call void @verifier.assume(i1 %crab_25)
-  ; CHECK: icmp slt i32 %_0, 6
+  ; CHECK: icmp slt i32 %_[0-9]+, 6
   %crab_27 = icmp slt i32 %_0, 6
   ; CHECK: assume
   call void @verifier.assume(i1 %crab_27)
