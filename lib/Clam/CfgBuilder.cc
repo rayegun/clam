@@ -3408,6 +3408,37 @@ void CrabIntraBlockBuilder::visitCallInst(CallInst &I) {
   if (callee->isIntrinsic()) {
     if (MemIntrinsic *MI = dyn_cast<MemIntrinsic>(&I)) {
       doMemIntrinsic(*MI);
+    } else if ((callee->getIntrinsicID() == Intrinsic::scmp ||
+                callee->getIntrinsicID() == Intrinsic::ucmp) &&
+               I.getType()->isIntegerTy() &&
+               I.getOperand(0)->getType()->isIntegerTy() &&
+               DoesCallSiteReturn(I, m_params)) {
+      crab_lit_ref_t lhs = m_lfac.getLit(I);
+      crab_lit_ref_t op0 = m_lfac.getLit(*I.getOperand(0));
+      crab_lit_ref_t op1 = m_lfac.getLit(*I.getOperand(1));
+      if (lhs && lhs->isVar() && lhs->isInt() && op0 && op0->isInt() && op1 &&
+          op1->isInt()) {
+        lin_exp_t a = m_lfac.getExp(op0);
+        lin_exp_t b = m_lfac.getExp(op1);
+        if (callee->getIntrinsicID() == Intrinsic::scmp) {
+          var_t tmp = m_lfac.mkIntVar(I.getType()->getIntegerBitWidth());
+          m_bb.select(tmp, lin_cst_t(a >= b + 1), lin_exp_t(1), lin_exp_t(0));
+          m_bb.select(lhs->getVar(), lin_cst_t(a <= b - 1), lin_exp_t(-1),
+                      lin_exp_t(tmp));
+        } else {
+          // Unsigned comparison: exact when equal, soundly bounded in [-1, 1]
+          var_t tmp = m_lfac.mkIntVar(I.getType()->getIntegerBitWidth());
+          m_bb.havoc(tmp);
+          m_bb.assume(lin_cst_t(tmp >= -1));
+          m_bb.assume(lin_cst_t(tmp <= 1));
+          m_bb.select(lhs->getVar(), lin_cst_t(a == b), lin_exp_t(0),
+                      lin_exp_t(tmp));
+        }
+        return;
+      }
+      if (lhs && lhs->isVar())
+        havoc(lhs->getVar(), valueToStr(I), m_bb,
+              m_params.include_useless_havoc);
     } else {
       if (DoesCallSiteReturn(I, m_params)/* &&
 					    ShouldCallSiteReturn(I, m_params)*/) {
