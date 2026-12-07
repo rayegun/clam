@@ -13,12 +13,16 @@ set(LLVM_LINK_COMPONENTS
   objcarcopts)
 
 
-add_llvm_executable(clam-diff DISABLE_LLVM_LINK_LLVM_DYLIB clam-diff.cc)
+add_llvm_executable(clam-diff clam-diff.cc)
 target_link_libraries(clam-diff PRIVATE
   ClamAnalysis
 )
 
-llvm_config(clam-diff ${LLVM_LINK_COMPONENTS})
+if (LLVM_LINK_LLVM_DYLIB)
+  llvm_config(clam-diff USE_SHARED ${LLVM_LINK_COMPONENTS})
+else()
+  llvm_config(clam-diff ${LLVM_LINK_COMPONENTS})
+endif()
 install(TARGETS clam-diff RUNTIME DESTINATION bin)
 
 if (CLAM_STATIC_EXE)

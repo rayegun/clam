@@ -1,4 +1,4 @@
-add_llvm_library(LlvmPasses ${CLAM_LIBS_TYPE} DISABLE_LLVM_LINK_LLVM_DYLIB
+add_llvm_library(LlvmPasses ${CLAM_LIBS_TYPE}
   InsertEntryPoint.cc
   LowerCstExpr.cc
   LowerMinMaxIntrinsics.cc
@@ -19,10 +19,15 @@ add_llvm_library(LlvmPasses ${CLAM_LIBS_TYPE} DISABLE_LLVM_LINK_LLVM_DYLIB
   PropertyInstrumentation/UseAfterFreeCheck.cc  
   )
 
-llvm_map_components_to_libnames(LLVM_LIBS
+if (LLVM_LINK_LLVM_DYLIB)
+  set(LLVM_LIBS LLVM)
+else()
+  llvm_map_components_to_libnames(LLVM_LIBS
   support core irreader bitwriter instrumentation ipo scalaropts codegen objcarcopts)
+endif()
 
 target_link_libraries(LlvmPasses
+  PRIVATE
   ${SEA_DSA_LIBS}
   ## Needed if dynamic linking
   ${LLVM_LIBS})

@@ -1,4 +1,4 @@
-add_llvm_library(ClamAnalysis ${CLAM_LIBS_TYPE} DISABLE_LLVM_LINK_LLVM_DYLIB
+add_llvm_library(ClamAnalysis ${CLAM_LIBS_TYPE}
   CfgBuilder.cc
   CfgBuilderEmitters.cc  
   CfgBuilderLit.cc
@@ -41,8 +41,12 @@ add_llvm_library(ClamAnalysis ${CLAM_LIBS_TYPE} DISABLE_LLVM_LINK_LLVM_DYLIB
   Properties/BndCheck.cc
   )
 
-llvm_map_components_to_libnames(LLVM_LIBS
+if (LLVM_LINK_LLVM_DYLIB)
+  set(LLVM_LIBS LLVM)
+else()
+  llvm_map_components_to_libnames(LLVM_LIBS
   support core irreader bitwriter instrumentation ipo scalaropts codegen objcarcopts)
+endif()
 
 target_link_libraries (ClamAnalysis
   PRIVATE
@@ -60,7 +64,7 @@ install(TARGETS ClamAnalysis
   LIBRARY DESTINATION lib)
 
 if (CLAM_INCLUDE_POST_TRANSFORMS)
-  add_llvm_library (ClamOptimizer ${CLAM_LIBS_TYPE} DISABLE_LLVM_LINK_LLVM_DYLIB
+  add_llvm_library (ClamOptimizer ${CLAM_LIBS_TYPE}
     Optimizer/Optimizer.cc
     )
   

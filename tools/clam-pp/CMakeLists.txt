@@ -17,12 +17,16 @@ set(LLVM_LINK_COMPONENTS
   irprinter
   analysis)
 
-add_llvm_executable(clam-pp DISABLE_LLVM_LINK_LLVM_DYLIB clam-pp.cc)
+add_llvm_executable(clam-pp clam-pp.cc)
 target_link_libraries(clam-pp PRIVATE
   LlvmPasses
   ${LLVM_SEAHORN_LIBS}
  )
-llvm_config(clam-pp ${LLVM_LINK_COMPONENTS})
+if (LLVM_LINK_LLVM_DYLIB)
+  llvm_config(clam-pp USE_SHARED ${LLVM_LINK_COMPONENTS})
+else()
+  llvm_config(clam-pp ${LLVM_LINK_COMPONENTS})
+endif()
 install(TARGETS clam-pp RUNTIME DESTINATION bin)
 
 if (CLAM_STATIC_EXE)
